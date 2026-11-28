@@ -1,0 +1,66 @@
+{
+    "sessions": [
+        {
+            "start": 1795392847,
+            "end": 1795408034,
+            "kind": "sample"
+        },
+        {
+            "start": 1795417578,
+            "end": 1795432889,
+            "kind": "sample"
+        },
+        {
+            "start": 1795477886,
+            "end": 1795493319,
+            "kind": "sample"
+        },
+        {
+            "start": 1795501355,
+            "end": 1795520504,
+            "kind": "sample"
+        },
+        {
+            "start": 1795565352,
+            "end": 1795584627,
+            "kind": "sample"
+        },
+        {
+            "start": 1795593707,
+            "end": 1795608772,
+            "kind": "sample"
+        },
+        {
+            "start": 1795650199,
+            "end": 1795665396,
+            "kind": "sample"
+        },
+        {
+            "start": 1795677126,
+            "end": 1795692429,
+            "kind": "sample"
+        },
+        {
+            "start": 1795738893,
+            "end": 1795750127,
+            "kind": "sample"
+        },
+        {
+            "start": 1795815442,
+            "end": 1795816642,
+            "kind": "live"
+        },
+        {
+            "start": 1795817817,
+            "end": 1795817935,
+            "kind": "live"
+        },
+        {
+            "start": 1795818067,
+            "end": 1795818185,
+            "kind": "live"
+        }
+    ],
+    "active_start": null,
+    "last_seen": null
+}

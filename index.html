@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sensitizer by TechnoCare</title>
+<style>
+:root{--bg:#f3f1e8;--ink:#183e34;--card:#fcfbf7;--line:#d5ddca;--muted:#63776d;--accent:#dce879;--jade:#dcefe6;--coral:#f5e0d9;--sans:"Plus Jakarta Sans",system-ui,"Segoe UI",Roboto,sans-serif;--mono:"DM Mono",ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.45}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:14px 20px;background:var(--card);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.mark{width:34px;height:34px;border-radius:10px;background:var(--ink);color:var(--accent);display:grid;place-items:center;font-weight:800}
+.brand b{display:block;font-size:17px}.brand small{color:var(--muted);font-size:12px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:var(--jade);font-size:13px;font-weight:600}
+.pill i{width:8px;height:8px;border-radius:50%;background:#2f9e6e}
+.pill.off{background:var(--coral)}.pill.off i{background:#c4553a}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;border-radius:10px}
+button:hover:not(:disabled){border-color:var(--ink)}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.on{background:var(--ink);color:var(--accent);border-color:var(--ink)}
+main{max-width:1100px;margin:0 auto;padding:20px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.two{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));margin-top:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.card h2{margin:0 0 10px;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.big{font-size:40px;font-weight:800;line-height:1.1}
+.uptime-card{padding:8px 11px!important;border-width:1px!important;min-height:0!important;background:var(--card);transition:background-color .25s ease}.uptime-card.is-online{background:var(--jade)}.uptime-card.is-offline{background:var(--card)}
+.uptime-card .big{font-size:clamp(14px,1.35vw,17px);line-height:1.15;letter-spacing:-.025em;font-weight:750}
+.uptime-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.uptime-card h2{margin-bottom:6px}
+.uptime-card .row{padding:6px 0}
+.uptime-card .scroll{max-height:150px;overflow:auto}
+.uptime-card .uptime-details{margin-top:4px}.uptime-card #uptimeTotal{font-size:13px!important}.uptime-card .sub{font-size:10px}.uptime-card h2{font-size:10px;letter-spacing:.055em}.uptime-card table{font-size:11px}.uptime-card th,.uptime-card td{padding:5px 7px}
+@media(max-width:600px){.uptime-card .big{font-size:14px}.uptime-card{padding:7px!important}.uptime-card .uptime-head{gap:6px}}
+.sub{color:var(--muted);font-size:13px}
+.bar{height:10px;border-radius:6px;background:var(--jade);overflow:hidden;margin:10px 0}
+.bar div{height:100%;background:var(--ink);width:0}
+.tank{position:relative;height:130px;margin:10px 0;border-radius:16px;border:2px solid var(--ink);background:var(--jade);overflow:hidden;--w:#2f9e6e}
+.tank.low{--w:#c9a227}.tank.empty{--w:#c4553a}
+.water{position:absolute;left:0;right:0;bottom:0;height:0;background:var(--w);transition:height 1.4s cubic-bezier(.22,.8,.3,1),background .6s}
+.wave{position:absolute;left:0;top:-11px;width:200%;height:12px;color:var(--w);fill:currentColor;transition:color .6s}
+.wave.w1{animation:wave 5s linear infinite}
+.wave.w2{top:-14px;opacity:.45;animation:wave 8s linear infinite reverse}
+@keyframes wave{to{transform:translateX(-50%)}}
+.bub{position:absolute;inset:0;overflow:hidden}
+.bub i{position:absolute;bottom:-12px;width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.55);animation:rise 4s ease-in infinite}
+.bub i:nth-child(1){left:12%;animation-delay:0s}
+.bub i:nth-child(2){left:30%;animation-delay:1.3s;width:5px;height:5px}
+.bub i:nth-child(3){left:52%;animation-delay:2.4s}
+.bub i:nth-child(4){left:70%;animation-delay:.7s;width:5px;height:5px}
+.bub i:nth-child(5){left:88%;animation-delay:3.1s}
+@keyframes rise{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(-120px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.water{transition:none}.wave,.bub i{animation:none}}
+.disp{display:none;align-items:center;gap:10px;padding:10px 14px;margin-bottom:10px;border-radius:10px;background:var(--accent);color:var(--ink);font-weight:700}
+.disp.on{display:flex;animation:dispin .25s ease-out}
+.disp i{width:11px;height:15px;background:var(--ink);border-radius:50% 50% 50% 50%/60% 60% 40% 40%;animation:drip .7s ease-in infinite}
+@keyframes dispin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@keyframes drip{0%{transform:translateY(-4px);opacity:.3}60%{opacity:1}100%{transform:translateY(5px);opacity:.2}}
+.drop{position:absolute;top:-14px;width:9px;height:12px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:var(--w);opacity:0;z-index:2}
+.drop:nth-of-type(1){left:44%}.drop:nth-of-type(2){left:50%}.drop:nth-of-type(3){left:56%}
+.tank[data-disp] .drop{animation:dropfall .55s ease-in infinite}
+.tank[data-disp] .drop:nth-of-type(2){animation-delay:.18s}.tank[data-disp] .drop:nth-of-type(3){animation-delay:.36s}
+@keyframes dropfall{0%{transform:translateY(0);opacity:1}100%{transform:translateY(70px);opacity:.1}}
+.tank[data-disp] .wave.w1{animation-duration:1.4s}.tank[data-disp] .wave.w2{animation-duration:2.2s}
+.tank[data-disp]{animation:tankpulse .5s ease-in-out infinite alternate}
+@keyframes tankpulse{to{box-shadow:0 0 0 4px rgba(47,158,110,.25)}}
+@media (prefers-reduced-motion:reduce){.disp.on,.disp i,.tank[data-disp],.tank[data-disp] .drop{animation:none}}
+.dispfx{position:fixed;inset:0;z-index:100;pointer-events:none;display:none;place-items:center;background:rgba(24,62,52,.38);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);overflow:hidden}
+.dispfx.on{display:grid;animation:fxlife 2s ease-in-out forwards}
+@keyframes fxlife{0%{opacity:0}12%{opacity:1}85%{opacity:1}100%{opacity:0}}
+.fxcore{position:relative;display:grid;justify-items:center;gap:14px;color:#fff;font-weight:800;font-size:clamp(22px,5vw,34px);letter-spacing:.02em}
+.fxdrop{position:relative;width:64px;height:84px;background:var(--accent);border-radius:50% 50% 50% 50%/62% 62% 38% 38%;animation:fxpulse .8s ease-in-out infinite alternate}
+.fxdrop::before,.fxdrop::after{content:"";position:absolute;left:50%;top:50%;width:100%;height:100%;border:3px solid var(--accent);border-radius:50%;transform:translate(-50%,-50%) scale(1);opacity:.8;animation:fxring 1s ease-out infinite}
+.fxdrop::after{animation-delay:.5s}
+@keyframes fxpulse{to{transform:scale(1.12)}}
+@keyframes fxring{to{transform:translate(-50%,-50%) scale(3.2);opacity:0}}
+.fxrain{position:absolute;inset:0}
+.fxrain b{position:absolute;top:-30px;width:12px;height:16px;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;background:var(--accent);opacity:.9;animation:fxfall 1s ease-in infinite}
+.fxrain b:nth-child(1){left:6%;animation-delay:0s}.fxrain b:nth-child(2){left:16%;animation-delay:.4s}
+.fxrain b:nth-child(3){left:27%;animation-delay:.15s}.fxrain b:nth-child(4){left:38%;animation-delay:.6s}
+.fxrain b:nth-child(5){left:49%;animation-delay:.3s}.fxrain b:nth-child(6){left:60%;animation-delay:.75s}
+.fxrain b:nth-child(7){left:71%;animation-delay:.1s}.fxrain b:nth-child(8){left:81%;animation-delay:.5s}
+.fxrain b:nth-child(9){left:91%;animation-delay:.25s}.fxrain b:nth-child(10){left:34%;animation-delay:.85s}
+@keyframes fxfall{to{transform:translateY(110vh)}}
+@media (prefers-reduced-motion:reduce){.dispfx.on{animation:fxlife 2s steps(1,end) forwards}.fxdrop,.fxdrop::before,.fxdrop::after,.fxrain b{animation:none}.fxrain{display:none}}
+/* ---- Spill safety tray ---- */
+.spillviz{--sp:#c9a227}
+.spillviz[data-l="2"]{--sp:#c4553a}
+.tray{position:relative;height:130px;margin:14px 0 0;border:2px solid var(--ink);border-top-width:0;border-radius:0 0 22px 22px;background:var(--jade);overflow:hidden;transition:box-shadow .4s}
+.tray::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:repeating-linear-gradient(90deg,var(--ink) 0 8px,transparent 8px 14px);opacity:.35}
+.pool{position:absolute;left:0;right:0;bottom:0;height:0;background:var(--sp);transition:height 1.2s cubic-bezier(.22,.8,.3,1),background .5s}
+.spillviz[data-l="1"] .pool{height:38%}
+.spillviz[data-l="2"] .pool{height:76%}
+.pool .wave{color:var(--sp);transition:opacity .4s}
+.spillviz[data-l="0"] .pool .wave{opacity:0}
+.lvl{position:absolute;left:0;right:0;height:0;border-top:2px dashed var(--ink);opacity:.55}
+.lvl.lo{bottom:38%}.lvl.up{bottom:76%}
+.lvl i{position:absolute;left:12px;top:-8px;width:14px;height:14px;border-radius:50%;background:var(--card);border:2px solid var(--ink);transition:background .4s,border-color .4s}
+.lvl span{position:absolute;right:10px;top:-19px;font-size:11px;font-weight:700;color:var(--ink);background:var(--card);padding:1px 7px;border-radius:999px}
+.spillviz[data-l="1"] .lo i,.spillviz[data-l="2"] .lo i,.spillviz[data-l="2"] .up i{background:var(--sp);border-color:var(--ink);animation:probe .9s ease-in-out infinite alternate}
+@keyframes probe{to{transform:scale(1.3)}}
+.spillviz[data-l="2"] .tray{animation:alarm .7s ease-in-out infinite alternate}
+@keyframes alarm{to{box-shadow:0 0 0 5px rgba(196,85,58,.28)}}
+.spillviz .dripnoz{position:absolute;left:50%;top:-2px;width:9px;height:12px;margin-left:-4px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:var(--sp);opacity:0}
+.spillviz:not([data-l="0"]) .dripnoz{animation:dropfall 1.1s ease-in infinite}
+.spillmsg{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}
+.spillmsg .sub{flex:1 1 150px}
+.sensors{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.sensors .tag{font-weight:600}
+
+/* ---- Outputs: pump and buzzer ---- */
+.outgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.unit{border:1px solid var(--line);border-radius:14px;padding:10px 8px 12px;text-align:center;background:var(--bg);transition:background .35s,border-color .35s}
+.unit svg{display:block;margin:0 auto 6px;width:100%;max-width:130px;height:76px;color:var(--muted);transition:color .35s}
+.unit b{display:block;font-size:14px;margin-bottom:4px}
+.unit.on{border-color:var(--ink)}
+#pumpU.on{background:var(--accent)}
+#buzU.on{background:var(--coral)}
+.unit.on svg{color:var(--ink)}
+.fl{opacity:0}
+.imp{transform-origin:60px 36px}
+#pumpU.on .imp{animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#pumpU.on .fl{animation:flow 1s linear infinite}
+#pumpU.on .fl.b{animation-delay:.5s}
+@keyframes flow{0%{transform:translateX(0);opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translateX(26px);opacity:0}}
+.snd{opacity:.25}
+#buzU.on .snd{animation:snd .9s ease-in-out infinite}
+#buzU.on .snd.s2{animation-delay:.15s}#buzU.on .snd.s3{animation-delay:.3s}
+@keyframes snd{0%,100%{opacity:.15}50%{opacity:1}}
+#buzU.on .spk{animation:shake .12s linear infinite alternate;transform-origin:38px 36px}
+@keyframes shake{to{transform:translateX(1.5px)}}
+@media (prefers-reduced-motion:reduce){.pool{transition:none}.spillviz[data-l="2"] .tray,.spillviz .dripnoz,.lvl i,#pumpU .imp,#pumpU .fl,.snd,.spk{animation:none!important}#pumpU.on .fl{opacity:1}#buzU.on .snd{opacity:1}}
+/* ---- Controls ---- */
+.seg{position:relative;display:grid;grid-template-columns:repeat(3,1fr);padding:4px;border-radius:14px;background:var(--jade)}
+.seg .thumb{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/3);border-radius:10px;background:var(--ink);transition:transform .35s cubic-bezier(.3,.8,.3,1),opacity .2s;opacity:0}
+.seg[data-pos="0"] .thumb,.seg[data-pos="1"] .thumb,.seg[data-pos="2"] .thumb{opacity:1}
+.seg[data-pos="1"] .thumb{transform:translateX(100%)}
+.seg[data-pos="2"] .thumb{transform:translateX(200%)}
+.seg button{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:7px;border:0;background:transparent;font-weight:700;padding:10px 6px;border-radius:10px;transition:color .3s}
+.seg button:hover:not(:disabled){border-color:transparent}
+.seg button.on{background:transparent;color:var(--accent);border-color:transparent}
+.seg svg,.tools svg.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.tools{position:relative;margin-top:12px;border:1px solid var(--line);border-radius:14px;overflow:hidden;transition:border-color .3s}
+.tools::before{content:"";display:block;height:7px;background:var(--line);transition:background .3s}
+.tools.open{border-color:var(--ink)}
+.tools.open::before{background:repeating-linear-gradient(-45deg,var(--accent) 0 9px,var(--ink) 9px 18px)}
+.toolhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 14px 0;font-weight:700;font-size:14px}
+.toolhead span{display:inline-flex;align-items:center;gap:7px}
+.toolhead .mono{font-size:13px;font-weight:700}
+.toolgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;padding:10px 14px 14px;transition:opacity .3s}
+.tools:not(.open) .toolgrid{opacity:.45}
+.tool{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.tool.run{border-color:var(--ink)}
+.tname{display:flex;justify-content:space-between;align-items:baseline;font-weight:700}
+.tname .mono{font-size:13px;color:var(--muted)}
+.tool.run .tname .mono{color:var(--ink)}
+.tbar{height:6px;border-radius:4px;background:var(--jade);overflow:hidden;margin:8px 0 10px}
+.tbar div{height:100%;width:0;background:var(--ink);transition:width .25s linear}
+.tbar.pulse div{width:100%;background:repeating-linear-gradient(90deg,var(--ink) 0 10px,transparent 10px 16px);animation:buzzbar .5s linear infinite}
+@keyframes buzzbar{to{background-position:16px 0}}
+.tbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tbtns button{padding:8px 6px;font-weight:700}
+
+/* ---- Sleep mode: the whole dashboard goes to bed ---- */
+body{transition:background .8s,color .8s}
+.card,.top{transition:background .8s,border-color .8s}
+body.asleep{--bg:#101a24;--ink:#dbe7f2;--card:#1a2836;--line:#2b3e50;--muted:#8da3b7;--accent:#86aedb;--jade:#223648;--coral:#3b3145}
+body.asleep .mark,body.asleep .seg .thumb,body.asleep button.on{color:#0f1a24}
+body.asleep .seg .thumb{background:var(--accent)}
+body.asleep .seg button.on{color:#0f1a24}
+body.asleep .mark{background:var(--accent)}
+body.asleep button.on{background:var(--accent);border-color:var(--accent)}
+body.asleep .tag.warn,body.asleep .disp{color:#0f1a24}
+body.asleep #app>.grid,body.asleep #app>.two{opacity:.72;filter:saturate(.55)}
+body.asleep .wave,body.asleep .bub i{animation-play-state:paused}
+body.asleep .tools::before{background:var(--line)}
+.sleepb{display:none;position:relative;overflow:hidden;align-items:center;gap:16px;flex-wrap:wrap;padding:18px 20px;margin:0 0 14px;border-radius:16px;background:linear-gradient(135deg,#0b141d,#1c3045);border:1px solid #2b3e50;color:#dbe7f2}
+body.asleep .sleepb{display:flex;animation:dispin .5s ease-out}
+.sleepb .moon{width:56px;height:56px;flex:none;color:#f1e7b8;fill:currentColor;animation:moonbob 6s ease-in-out infinite alternate}
+@keyframes moonbob{to{transform:translateY(-4px) rotate(-6deg)}}
+.sleepb h3{margin:0;font-size:19px}
+.sleepb .sub{color:#9db3c7}
+.sleepb .txt{flex:1 1 200px;position:relative;z-index:1}
+.sleepb button{position:relative;z-index:1;background:#86aedb;color:#0f1a24;border-color:#86aedb;font-weight:700}
+.stars i{position:absolute;width:3px;height:3px;border-radius:50%;background:#dbe7f2;opacity:.2;animation:twinkle 3.2s ease-in-out infinite}
+.stars i:nth-child(1){left:42%;top:22%}.stars i:nth-child(2){left:58%;top:62%;animation-delay:.8s}.stars i:nth-child(3){left:70%;top:30%;animation-delay:1.6s}
+.stars i:nth-child(4){left:86%;top:70%;animation-delay:2.2s}.stars i:nth-child(5){left:30%;top:78%;animation-delay:1.1s}.stars i:nth-child(6){left:92%;top:20%;animation-delay:.3s}
+@keyframes twinkle{50%{opacity:.95}}
+.zz{position:absolute;right:130px;top:34px;font-weight:800;color:#9db3c7;pointer-events:none}
+.zz b{position:absolute;opacity:0;animation:zfloat 3.6s ease-in infinite}
+.zz b:nth-child(1){font-size:13px}.zz b:nth-child(2){font-size:18px;animation-delay:1.2s}.zz b:nth-child(3){font-size:24px;animation-delay:2.4s}
+@keyframes zfloat{0%{transform:translate(0,16px);opacity:0}25%{opacity:.9}100%{transform:translate(18px,-22px);opacity:0}}
+@media(max-width:700px){.zz{display:none}}
+.runt{font-size:12px;font-weight:700;margin-top:4px;min-height:16px}
+@media (prefers-reduced-motion:reduce){.sleepb .moon,.stars i,.zz b,.tbar.pulse div,body.asleep .sleepb{animation:none!important}.zz{display:none}.seg .thumb{transition:none}}
+.row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}
+.tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;background:var(--jade)}
+.tag.warn{background:var(--accent)}.tag.bad{background:var(--coral)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+.btns+.sub{margin:0 0 4px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600}
+.scroll{overflow:auto;max-height:340px}
+.mono{font-family:var(--mono);font-size:12px;white-space:nowrap}
+.stale .big,.stale .row{opacity:.5}
+#msg{min-height:20px;color:var(--muted);font-size:13px;margin-top:6px}
+.login{max-width:360px;margin:60px auto}
+.login input{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit;margin:8px 0}
+body.locked #app,body.locked #out{display:none}
+body:not(.locked) #loginBox{display:none}
+</style>
+</head>
+<body class="locked">
+<header class="top">
+  <div class="brand"><div class="mark">S</div><div><b>Sensitizer</b><small>by TechnoCare</small></div></div>
+  <span class="pill off" id="conn"><i></i>Connecting...</span>
+  <span class="pill" id="mode">-</span>
+  <button id="out" onclick="logout()">Log out</button>
+</header>
+
+<main>
+  <section class="card login" id="loginBox">
+    <h2>Dashboard login</h2>
+    <input id="pw" type="password" placeholder="Password" autocomplete="current-password">
+    <button class="on" onclick="login()">Log in</button>
+    <div class="sub" id="lmsg"></div>
+  </section>
+
+  <div id="app">
+    <section class="sleepb" id="sleepBanner" aria-live="polite">
+      <div class="stars"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="zz"><b>z</b><b>z</b><b>Z</b></div>
+      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+      <div class="txt"><h3>Sensitizer is asleep</h3><div class="sub" id="sleepInfo">Resting to save power.</div></div>
+    </section>
+    <section class="card uptime-card is-offline" id="uptimeCard" style="margin:0 0 14px">
+      <div class="uptime-head">
+        <div><h2>System uptime</h2><div class="big" id="uptime">Connecting...</div><div class="sub" id="uptimeNote">Waiting for device...</div></div>
+        <div><div class="sub">Recorded total</div><div style="font-weight:800;font-size:18px" id="uptimeTotal">—</div></div>
+      </div>
+      <div class="uptime-details"><h2>Uptime session log</h2>
+      <div class="scroll"><table id="uptimeLogs"><tr><th>Start</th><th>End</th><th>Duration</th></tr></table></div></div>
+    </section>
+
+    <div class="grid">
+      <section class="card"><h2>Sanitizer supply</h2>
+        <div class="big" id="pct">-</div>
+        <div class="tank" id="tank"><b class="drop"></b><b class="drop"></b><b class="drop"></b><div class="water" id="water"><svg class="wave w2" viewBox="0 0 240 12" preserveAspectRatio="none"><path d="M0 6 Q15 0 30 6 T60 6 T90 6 T120 6 T150 6 T180 6 T210 6 T240 6 V12 H0Z"/></svg><svg class="wave w1" viewBox="0 0 240 12" preserveAspectRatio="none"><path d="M0 6 Q15 0 30 6 T60 6 T90 6 T120 6 T150 6 T180 6 T210 6 T240 6 V12 H0Z"/></svg><div class="bub"><i></i><i></i><i></i><i></i><i></i></div></div></div>
+        <div class="row"><span id="wt" class="sub">-</span><span id="stag"></span></div>
+      </section>
+      <section class="card"><h2>Spill safety</h2>
+        <div class="spillviz" id="spillviz" data-l="0" role="img" aria-label="Drip tray: dry">
+          <div class="spillmsg"><span id="spTag"></span><span class="sub" id="spTxt"></span></div>
+          <div class="sensors"><span id="spUp"></span><span id="spLo"></span></div>
+          <div class="tray">
+            <b class="dripnoz"></b>
+            <div class="pool"><svg class="wave w1" viewBox="0 0 240 12" preserveAspectRatio="none"><path d="M0 6 Q15 0 30 6 T60 6 T90 6 T120 6 T150 6 T180 6 T210 6 T240 6 V12 H0Z"/></svg></div>
+            <div class="lvl up"><i></i><span>Critical</span></div>
+            <div class="lvl lo"><i></i><span>Maintenance</span></div>
+          </div>
+        </div>
+      </section>
+      <section class="card"><h2>Outputs</h2>
+        <div class="outgrid">
+          <div class="unit" id="pumpU">
+            <svg viewBox="0 0 120 72" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 28h36M2 44h36M82 28h36M82 44h36"/>
+              <circle cx="60" cy="36" r="22"/>
+              <g class="imp"><circle cx="60" cy="36" r="3" fill="currentColor"/><path d="M60 36V18M60 36l15.6 9M60 36l-15.6 9"/></g>
+              <circle class="fl a" cx="6" cy="36" r="2.6" fill="currentColor" stroke="none"/>
+              <circle class="fl b" cx="6" cy="36" r="2.6" fill="currentColor" stroke="none"/>
+              <circle class="fl a" cx="86" cy="36" r="2.6" fill="currentColor" stroke="none"/>
+              <circle class="fl b" cx="86" cy="36" r="2.6" fill="currentColor" stroke="none"/>
+            </svg>
+            <b>Pump</b><span id="pumpT"></span><div class="runt" id="pumpR"></div>
+          </div>
+          <div class="unit" id="buzU">
+            <svg viewBox="0 0 120 72" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <g class="spk"><path d="M24 28h10l16-12v40L34 44H24z" fill="currentColor" fill-opacity=".15"/></g>
+              <path class="snd s1" d="M62 28q7 8 0 16"/>
+              <path class="snd s2" d="M72 21q13 15 0 30"/>
+              <path class="snd s3" d="M82 14q19 22 0 44"/>
+            </svg>
+            <b>Buzzer</b><span id="buzT"></span><div class="runt" id="buzR"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section class="card" style="margin-top:14px"><h2>Controls</h2>
+      <div class="seg" id="seg" role="group" aria-label="Mode">
+        <span class="thumb"></span>
+        <button data-mode="A" onclick="cmd('CMD,MODE,AUTO','Auto mode')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 12a8 8 0 0 1-14 5l-2-2M20 4v5h-5M4 20v-5h5"/></svg>Auto</button>
+        <button data-mode="M" onclick="cmd('CMD,MODE,MAINT','Maintenance mode')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5 5L3 18l3 3 6.7-6.7a4 4 0 0 0 5-5l-2.6 2.6-2.4-.6-.6-2.4z"/></svg>Maintenance</button>
+        <button data-mode="S" onclick="cmd('CMD,SLEEP','Sleep')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>Sleep</button>
+      </div>
+      <div class="tools" id="tools">
+        <div class="toolhead">
+          <span id="toolState"></span>
+        </div>
+        <div class="toolgrid">
+          <div class="tool" id="tPump">
+            <div class="tname"><span>Pump</span><span class="mono" id="pumpTime">-</span></div>
+            <div class="tbar" id="pumpBar"><div></div></div>
+            <div class="tbtns"><button class="maint" onclick="cmd('CMD,PUMP,ON','Pump on')">Pump on</button><button class="maint" onclick="cmd('CMD,PUMP,OFF','Pump off')">Pump off</button></div>
+          </div>
+          <div class="tool" id="tBuz">
+            <div class="tname"><span>Buzzer</span><span class="mono" id="buzTime">-</span></div>
+            <div class="tbar" id="buzBar"><div></div></div>
+            <div class="tbtns"><button class="maint" onclick="cmd('CMD,BUZZ,ON','Buzzer on')">Buzzer on</button><button class="maint" onclick="cmd('CMD,BUZZ,OFF','Buzzer off')">Buzzer off</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="sub" id="hint" style="margin-top:10px"></div>
+      <div id="msg"></div>
+    </section>
+
+    <div class="two">
+      <section class="card"><h2>Recent events</h2><div class="scroll"><table id="events"></table></div></section>
+      <section class="card"><h2>Logged readings</h2><div class="scroll"><table id="readings"></table></div></section>
+  </div>
+</main>
+
+<div class="dispfx" id="dispfx" aria-live="polite"><div class="fxrain"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div><div class="fxcore"><div class="fxdrop"></div>Dispensing...</div></div>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MODES = {A:'Auto', M:'Maintenance', S:'Sleep'};
+const LOW_PCT = 20, EMPTY_PCT = 5;   // keep equal to SUPPLY_LOW_PCT / SUPPLY_EMPTY_PCT in Config.h
+const tag = (t, c) => '<span class="tag ' + (c || '') + '">' + t + '</span>';
+const rows = a => a.map(r => '<div class="row"><span>' + r[0] + '</span><span>' + r[1] + '</span></div>').join('');
+const n = v => Number(v) || 0;
+
+function showDispense(ev) {
+  const key = ev ? ev.created_at + '|' + ev.value : null;
+  if (window._dispKey === undefined) { window._dispKey = key; return; }   // first load: remember, do not animate old dispenses
+  if (key && key !== window._dispKey) {
+    window._dispKey = key;
+    const fx = $('dispfx');
+    fx.classList.remove('on'); void fx.offsetWidth; fx.classList.add('on');
+    $('tank').setAttribute('data-disp', '');
+    clearTimeout(window._dispT);
+    window._dispT = setTimeout(() => {
+      $('dispfx').classList.remove('on');
+      $('tank').removeAttribute('data-disp');
+    }, 2000);
+  }
+}
+function animatePct(target) {
+  const el = $('pct');
+  if (target < 0) { el.textContent = '-'; window._pctShown = 0; return; }
+  const from = window._pctShown == null ? 0 : window._pctShown;
+  window._pctShown = target;
+  if (from === target || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = target + '%'; return; }
+  const t0 = performance.now(), dur = 1400;
+  cancelAnimationFrame(window._pctRaf);
+  const step = now => {
+    const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+    el.textContent = Math.round(from + (target - from) * e) + '%';
+    if (k < 1) window._pctRaf = requestAnimationFrame(step);
+  };
+  window._pctRaf = requestAnimationFrame(step);
+}
+
+const HIDE = ['CMD', 'IRQ', 'BADLEN', 'BADFIRST', 'BADLINES', 'RXBYTES'];
+
+function evText(e) {
+  const v = String(e.value);
+  switch (e.name) {
+    case 'BOOT': return ['Device started', ''];
+    case 'HAND_SENSOR': return v === '1' ? ['Hand sensor ready', ''] : ['Hand sensor not responding', 'bad'];
+    case 'MODE': return ['Mode: ' + (MODES[v] || v), ''];
+    case 'SPILL': return v === '0' ? ['Spill cleared', ''] : v === '1' ? ['Spill at maintenance level', 'warn'] : ['Critical spill, dispensing blocked', 'bad'];
+    case 'SUPPLY': return v === '0' ? ['Supply normal', ''] : v === '1' ? ['Supply low', 'warn'] : ['Supply empty, dispensing blocked', 'bad'];
+    case 'DISPENSE': return ['Dispensed (' + v + ' ms)', ''];
+    case 'SLEEP': return ['Device sleeping', ''];
+    case 'WAKE': return ['Device awake', ''];
+    default: return [e.name + ' ' + v, ''];
+  }
+}
+
+function drawSpill(s) {
+  const lo = n(s.spill_lower), up = n(s.spill_upper);
+  const l = up ? 2 : lo ? 1 : 0;
+  $('spillviz').dataset.l = l;
+  $('spillviz').setAttribute('aria-label', 'Drip tray: ' + (l === 2 ? 'critical spill' : l === 1 ? 'spill at maintenance level' : 'dry'));
+  $('spTag').innerHTML = l === 2 ? tag('Critical', 'bad') : l === 1 ? tag('Maintenance level', 'warn') : tag('Dry');
+  $('spTxt').textContent = l === 2 ? 'Dispensing is blocked. Clear the spill to resume.' :
+    l === 1 ? 'Wipe the tray soon. Dispensing still works.' : 'No liquid in the tray.';
+  $('spUp').innerHTML = tag('Upper sensor: ' + (up ? 'Wet' : 'Dry'), up ? 'bad' : '');
+  $('spLo').innerHTML = tag('Lower sensor: ' + (lo ? 'Wet' : 'Dry'), lo ? 'warn' : '');
+}
+function drawOuts(s) {
+  const p = !!n(s.pump), b = !!n(s.buzzer);
+  $('pumpU').classList.toggle('on', p);
+  $('buzU').classList.toggle('on', b);
+  $('pumpT').innerHTML = p ? tag('Running', 'warn') : tag('Off');
+  $('buzT').innerHTML = b ? tag('Sounding', 'bad') : tag('Off');
+}
+
+const PUMP_AUTO_S = 5;   // the pump stops by itself after this many seconds
+function parseTs(str) { return new Date(String(str).replace(' ', 'T')).getTime(); }
+function srvNow() { const v = window._srv; return v ? v.base + (performance.now() - v.at) : Date.now(); }
+function clock(sec) {
+  sec = Math.max(0, Math.floor(sec));
+  const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), x = sec % 60;
+  const pad = v => String(v).padStart(2, '0');
+  return h ? h + ':' + pad(m) + ':' + pad(x) : m + ':' + pad(x);
+}
+const LOCK_SVG = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+const TOOL_SVG = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5 5L3 18l3 3 6.7-6.7a4 4 0 0 0 5-5l-2.6 2.6-2.4-.6-.6-2.4z"/></svg>';
+function drawControls(s, online) {
+  const mode = s ? s.mode : null;
+  const maint = mode === 'M';
+  const pos = {A: 0, M: 1, S: 2}[mode];
+  $('seg').dataset.pos = pos === undefined ? '' : pos;
+  document.querySelectorAll('[data-mode]').forEach(b => { b.classList.toggle('on', b.dataset.mode === mode); b.disabled = !online; });
+  document.querySelectorAll('.maint').forEach(b => b.disabled = !(online && maint));
+  $('tools').classList.toggle('open', maint);
+  $('toolState').innerHTML = maint ? TOOL_SVG + 'Maintenance tools unlocked' :
+    LOCK_SVG + (mode === 'S' ? 'Tools locked while asleep' : 'Tools locked');
+  $('hint').textContent = !online ? 'Controls are disabled while the device is offline.' :
+    maint ? 'The pump stops by itself after ' + PUMP_AUTO_S + ' seconds.' :
+    mode === 'S' ? 'Press Wake up to bring the device back.' :
+    'Switch to Maintenance to use the pump and buzzer.';
+}
+function tickTimers() {
+  const st = window._st; if (!st) return;
+  const now = Date.now(), maint = st.mode === 'M';
+  // pump and buzzer run times (shown only in maintenance mode)
+  const pSec = window._runP ? (now - window._runP) / 1000 : 0;
+  const bSec = window._runB ? (now - window._runB) / 1000 : 0;
+  const showP = maint && st.pump, showB = maint && st.buz;
+  $('pumpTime').textContent = showP ? pSec.toFixed(1) + ' s' : '-';
+  $('buzTime').textContent = showB ? clock(bSec) : '-';
+  $('tPump').classList.toggle('run', showP);
+  $('tBuz').classList.toggle('run', showB);
+  $('pumpBar').firstElementChild.style.width = showP ? Math.max(0, 100 - pSec / PUMP_AUTO_S * 100) + '%' : '0';
+  $('buzBar').classList.toggle('pulse', showB);
+  $('pumpR').textContent = showP ? 'Running for ' + pSec.toFixed(1) + ' s' : '';
+  $('buzR').textContent = showB ? 'Sounding for ' + clock(bSec) : '';
+  // sleep banner
+  if (st.mode === 'S') {
+    $('sleepInfo').textContent = st.since ? 'Asleep since ' + new Date(st.since).toTimeString().slice(0, 5) + ', for ' + clock((srvNow() - st.since) / 1000) : 'Resting to save power.';
+  }
+}
+setInterval(tickTimers, 250);
+
+function showLogin(b) { document.body.classList.toggle('locked', b); }
+
+async function api(path, opts) {
+  const r = await fetch(path, Object.assign({credentials: 'same-origin'}, opts));
+  if (r.status === 401) { showLogin(true); throw new Error('login'); }
+  return r.json();
+}
+
+let deviceOnline = false;
+function draw(d) {
+  const s = d.state;
+  const online = !!s && s.age !== null && n(s.age) < 15;
+  deviceOnline = online;
+  if (!online) stopUptimeDisplay();
+  $('conn').className = 'pill' + (online ? '' : ' off');
+  $('conn').innerHTML = '<i></i>' + (online ? 'Device online' : s ? 'Offline, last seen ' + esc(String(s.last_seen).slice(5)) : 'No data yet');
+  $('mode').textContent = s ? (MODES[s.mode] || '-') : '-';
+  $('app').classList.toggle('stale', !online);
+  const asleep = !!s && s.mode === 'S';
+  document.body.classList.toggle('asleep', asleep);
+  if (s && s.last_seen) window._srv = {base: parseTs(s.last_seen) + n(s.age) * 1000, at: performance.now()};
+  window._st = {mode: s ? s.mode : null, since: s && s.mode_changed_at ? parseTs(s.mode_changed_at) : null,
+                pump: !!(s && n(s.pump)), buz: !!(s && n(s.buzzer))};
+  const t = Date.now();
+  window._runP = window._st.pump ? (window._runP || t) : null;
+  window._runB = window._st.buz ? (window._runB || t) : null;
+
+  if (s) {
+    const pct = s.supply_pct === null ? -1 : n(s.supply_pct);
+    animatePct(pct);
+    $('water').style.height = Math.max(0, Math.min(100, pct)) + '%';
+    $('tank').className = 'tank' + (pct < 0 ? '' : pct <= EMPTY_PCT ? ' empty' : pct <= LOW_PCT ? ' low' : '');
+    $('wt').textContent = s.weight_g === null ? '-' : n(s.weight_g).toFixed(1) + ' g';
+    $('stag').innerHTML = pct < 0 ? '' : pct <= EMPTY_PCT ? tag('Empty', 'bad') : pct <= LOW_PCT ? tag('Low', 'warn') : tag('OK');
+    const last = d.events.find(e => e.name === 'DISPENSE');
+    showDispense(last);
+    drawSpill(s);
+    drawOuts(s);
+  }
+
+  drawControls(s, online);
+  tickTimers();
+
+  $('events').innerHTML = '<tr><th>Time</th><th>Event</th></tr>' + d.events.filter(e => !HIDE.some(h => String(e.name).startsWith(h))).map(e => {
+    const t = evText(e);
+    return '<tr><td class="mono">' + esc(String(e.created_at).slice(5)) + '</td><td>' + (t[1] ? tag(esc(t[0]), t[1]) : esc(t[0])) + '</td></tr>';
+  }).join('');
+
+  $('readings').innerHTML = '<tr><th>Time</th><th>Mode</th><th>Weight</th><th>Supply</th><th>Spill</th></tr>' + d.readings.map(r =>
+    '<tr><td class="mono">' + esc(String(r.created_at).slice(5)) + '</td><td>' + esc(MODES[r.mode] || r.mode) + '</td><td>' +
+    n(r.weight_g).toFixed(1) + ' g</td><td>' + n(r.supply_pct) + '%</td><td>' +
+    (n(r.spill_upper) ? 'Upper' : n(r.spill_lower) ? 'Lower' : 'Dry') + '</td></tr>').join('');
+}
+
+function formatUptime(totalSeconds) {
+  let s = Math.max(0, Math.floor(Number(totalSeconds) || 0));
+  const days = Math.floor(s / 86400); s %= 86400;
+  const hours = Math.floor(s / 3600); s %= 3600;
+  const minutes = Math.floor(s / 60); const seconds = s % 60;
+  return `${days}d ${String(hours).padStart(2, '0')}h ${String(minutes).padStart(2, '0')}m ${String(seconds).padStart(2, '0')}s`;
+}
+function formatDuration(seconds) {
+  let s = Math.max(0, Math.floor(Number(seconds)||0));
+  const h=Math.floor(s/3600); s%=3600; const m=Math.floor(s/60); const sec=s%60;
+  return `${h}h ${String(m).padStart(2,'0')}m ${String(sec).padStart(2,'0')}s`;
+}
+function formatRecordedTotal(seconds) {
+  let s = Math.max(0, Math.floor(Number(seconds)||0));
+  const h = Math.floor(s / 3600); s %= 3600;
+  const m = Math.floor(s / 60); const sec = s % 60;
+  return `${h} hrs ${String(m).padStart(2, '0')} mins ${String(sec).padStart(2, '0')} seconds`;
+}
+let uptimeRequestBusy = false;
+let uptimeSessionActive = false;
+let stopRequestPending = false;
+function stopUptimeSession() {
+  if (!uptimeSessionActive || stopRequestPending) return;
+  uptimeSessionActive = false;
+  stopRequestPending = true;
+  fetch('uptime.php?action=stop', {credentials:'same-origin', cache:'no-store', keepalive:true})
+    .catch(() => {})
+    .finally(() => { stopRequestPending = false; });
+}
+function stopUptimeDisplay() {
+  // Display-only state change: do not close the server session when this tab is hidden or reloaded.
+  $('uptime').textContent = 'Offline';
+  $('uptimeNote').textContent = 'Dashboard not actively connected';
+  $('uptimeCard').classList.add('is-offline');
+  $('uptimeCard').classList.remove('is-online');
+}
+function renderUptimeLogs(d) {
+  $('uptimeTotal').textContent = formatRecordedTotal(d.total_seconds);
+  const logRows = (d.logs || []).map(x => '<tr><td class="mono">'+esc(x.start)+'</td><td class="mono">'+esc(x.end || 'Active')+'</td><td>'+formatDuration(x.seconds)+'</td></tr>').join('');
+  $('uptimeLogs').innerHTML = '<tr><th>Start</th><th>End</th><th>Duration</th></tr>' + logRows;
+}
+async function refreshUptime() {
+  if (uptimeRequestBusy || document.hidden || !navigator.onLine || $('loginBox').offsetParent) return;
+  uptimeRequestBusy = true;
+  try {
+    // When the hardware is offline, request saved logs only; do not send a heartbeat.
+    if (!deviceOnline) {
+      stopUptimeSession();
+      $('uptime').textContent = 'Offline';
+      $('uptimeNote').textContent = 'Dashboard not actively connected';
+      $('uptimeCard').classList.add('is-offline');
+      $('uptimeCard').classList.remove('is-online');
+      const d = await api('uptime.php?action=status');
+      renderUptimeLogs(d);
+      return;
+    }
+    const d = await api('uptime.php?action=heartbeat');
+    if (!deviceOnline || !navigator.onLine || document.hidden) { stopUptimeDisplay(); return; }
+    $('uptimeCard').classList.remove('is-offline');
+    $('uptimeCard').classList.add('is-online');
+    uptimeSessionActive = !!d.active;
+    $('uptime').textContent = formatUptime(d.uptime_seconds);
+    $('uptimeNote').textContent = 'Device online';
+    renderUptimeLogs(d);
+  } catch (e) {
+    if (e.message !== 'login') stopUptimeDisplay();
+  } finally { uptimeRequestBusy = false; }
+}
+
+async function refresh() {
+  try {
+    const d = await api('state.php');
+    showLogin(false);
+    draw(d);
+    if (!document.hidden && navigator.onLine && !$('loginBox').offsetParent) refreshUptime();
+  } catch (e) {
+    if (e.message !== 'login') { $('conn').className = 'pill off'; $('conn').innerHTML = '<i></i>Server unreachable'; }
+  }
+}
+
+let msgTimer;
+function say(t) { $('msg').textContent = t; clearTimeout(msgTimer); if (t) msgTimer = setTimeout(() => $('msg').textContent = '', 9000); }
+
+async function cmd(c, label) {
+  say('Sending: ' + label + '...');
+  try {
+    const r = await api('command.php', {method: 'POST', headers: {'X-Requested-With': 'fetch'}, body: new URLSearchParams({cmd: c})});
+    say(r.ok ? label + ' queued. The device picks it up within about 5 seconds.' : 'Command rejected.');
+  } catch (e) { say('Could not send the command.'); }
+}
+
+async function login() {
+  const r = await fetch('login.php', {method: 'POST', credentials: 'same-origin', body: new URLSearchParams({password: $('pw').value})});
+  $('lmsg').textContent = r.ok ? '' : 'Wrong password';
+  if (r.ok) { $('pw').value = ''; showLogin(false); refreshUptime(); refresh(); }
+}
+
+async function logout() {
+  stopUptimeSession();
+  await fetch('logout.php', {method: 'POST', credentials: 'same-origin'});
+  location.reload();
+}
+
+$('pw').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+refresh();
+refreshUptime();
+setInterval(refresh, 2000);
+setInterval(() => { if (!document.hidden && navigator.onLine && !$('loginBox').offsetParent) refreshUptime(); }, 5000);
+document.addEventListener('visibilitychange', () => { if (document.hidden) { $('uptime').textContent = 'Paused in background'; $('uptimeNote').textContent = 'Session remains active on the server'; } else if (navigator.onLine && !$('loginBox').offsetParent) refreshUptime(); });
+window.addEventListener('offline', stopUptimeDisplay);
+// Do not send a stop request on pagehide: opening/reloading another tab must not reset the session.
+window.addEventListener('online', () => { if (!$('loginBox').offsetParent) refreshUptime(); });
+</script>
+</body>
+</html>
