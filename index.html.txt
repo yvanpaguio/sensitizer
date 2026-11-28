@@ -1,0 +1,224 @@
+index.html
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sensitizer by TechnoCare</title>
+<style>
+:root{--bg:#f3f1e8;--ink:#183e34;--card:#fcfbf7;--line:#d5ddca;--muted:#63776d;--accent:#dce879;--jade:#dcefe6;--coral:#f5e0d9;--sans:"Plus Jakarta Sans",system-ui,"Segoe UI",Roboto,sans-serif;--mono:"DM Mono",ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.45}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:14px 20px;background:var(--card);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.mark{width:34px;height:34px;border-radius:10px;background:var(--ink);color:var(--accent);display:grid;place-items:center;font-weight:800}
+.brand b{display:block;font-size:17px}.brand small{color:var(--muted);font-size:12px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:var(--jade);font-size:13px;font-weight:600}
+.pill i{width:8px;height:8px;border-radius:50%;background:#2f9e6e}
+.pill.off{background:var(--coral)}.pill.off i{background:#c4553a}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;border-radius:10px}
+button:hover:not(:disabled){border-color:var(--ink)}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.on{background:var(--ink);color:var(--accent);border-color:var(--ink)}
+main{max-width:1100px;margin:0 auto;padding:20px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.two{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));margin-top:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.card h2{margin:0 0 10px;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.big{font-size:40px;font-weight:800;line-height:1.1}
+.sub{color:var(--muted);font-size:13px}
+.bar{height:10px;border-radius:6px;background:var(--jade);overflow:hidden;margin:10px 0}
+.bar div{height:100%;background:var(--ink);width:0}
+.row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}
+.tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;background:var(--jade)}
+.tag.warn{background:var(--accent)}.tag.bad{background:var(--coral)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+.btns+.sub{margin:0 0 4px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600}
+.scroll{overflow:auto;max-height:340px}
+.mono{font-family:var(--mono);font-size:12px;white-space:nowrap}
+.stale .big,.stale .row{opacity:.5}
+#msg{min-height:20px;color:var(--muted);font-size:13px;margin-top:6px}
+.login{max-width:360px;margin:60px auto}
+.login input{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit;margin:8px 0}
+body.locked #app,body.locked #out{display:none}
+body:not(.locked) #loginBox{display:none}
+</style>
+</head>
+<body class="locked">
+<header class="top">
+  <div class="brand"><div class="mark">S</div><div><b>Sensitizer</b><small>by TechnoCare</small></div></div>
+  <span class="pill off" id="conn"><i></i>Connecting...</span>
+  <span class="pill" id="mode">-</span>
+  <button id="out" onclick="logout()">Log out</button>
+</header>
+
+<main>
+  <section class="card login" id="loginBox">
+    <h2>Dashboard login</h2>
+    <input id="pw" type="password" placeholder="Password" autocomplete="current-password">
+    <button class="on" onclick="login()">Log in</button>
+    <div class="sub" id="lmsg"></div>
+  </section>
+
+  <div id="app">
+    <div class="grid">
+      <section class="card"><h2>Sanitizer supply</h2>
+        <div class="big" id="pct">-</div>
+        <div class="bar"><div id="fill"></div></div>
+        <div class="row"><span id="wt" class="sub">-</span><span id="stag"></span></div>
+      </section>
+      <section class="card"><h2>Hand detection</h2><div id="hand"></div></section>
+      <section class="card"><h2>Spill safety</h2><div id="spill"></div></section>
+      <section class="card"><h2>Outputs</h2><div id="outs"></div></section>
+    </div>
+
+    <section class="card" style="margin-top:14px"><h2>Controls</h2>
+      <div class="btns">
+        <button data-mode="A" onclick="cmd('CMD,MODE,AUTO','Auto mode')">Auto</button>
+        <button data-mode="M" onclick="cmd('CMD,MODE,MAINT','Maintenance mode')">Maintenance</button>
+        <button data-mode="S" onclick="cmd('CMD,SLEEP','Sleep')">Sleep</button>
+        <button class="ctl" onclick="cmd('CMD,WAKE','Wake')">Wake</button>
+        <button class="ctl" onclick="cmd('CMD,READ','Read now')">Read now</button>
+      </div>
+      <div class="btns">
+        <button class="maint" onclick="cmd('CMD,PUMP,ON','Pump on')">Pump ON</button>
+        <button class="maint" onclick="cmd('CMD,PUMP,OFF','Pump off')">Pump OFF</button>
+        <button class="maint" onclick="cmd('CMD,BUZZ,ON','Buzzer on')">Buzzer ON</button>
+        <button class="maint" onclick="cmd('CMD,BUZZ,OFF','Buzzer off')">Buzzer OFF</button>
+      </div>
+      <div class="sub" id="hint"></div>
+      <div id="msg"></div>
+    </section>
+
+    <div class="two">
+      <section class="card"><h2>Recent events</h2><div class="scroll"><table id="events"></table></div></section>
+      <section class="card"><h2>Logged readings</h2><div class="scroll"><table id="readings"></table></div></section>
+    </div>
+    <p class="sub">Updates every 2 seconds. Times are server time.</p>
+  </div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MODES = {A:'Auto', M:'Maintenance', S:'Sleep'};
+const LOW_PCT = 20, EMPTY_PCT = 5;   // keep equal to SUPPLY_LOW_PCT / SUPPLY_EMPTY_PCT in Config.h
+const tag = (t, c) => '<span class="tag ' + (c || '') + '">' + t + '</span>';
+const rows = a => a.map(r => '<div class="row"><span>' + r[0] + '</span><span>' + r[1] + '</span></div>').join('');
+const n = v => Number(v) || 0;
+
+function evText(e) {
+  const v = String(e.value);
+  switch (e.name) {
+    case 'BOOT': return ['Device started', ''];
+    case 'HAND_SENSOR': return v === '1' ? ['Hand sensor ready', ''] : ['Hand sensor not responding', 'bad'];
+    case 'MODE': return ['Mode: ' + (MODES[v] || v), ''];
+    case 'SPILL': return v === '0' ? ['Spill cleared', ''] : v === '1' ? ['Spill at maintenance level', 'warn'] : ['Critical spill, dispensing blocked', 'bad'];
+    case 'SUPPLY': return v === '0' ? ['Supply normal', ''] : v === '1' ? ['Supply low', 'warn'] : ['Supply empty, dispensing blocked', 'bad'];
+    case 'DISPENSE': return ['Dispensed (' + v + ' ms)', ''];
+    case 'SLEEP': return ['Device sleeping', ''];
+    case 'WAKE': return ['Device awake', ''];
+    default: return [e.name + ' ' + v, ''];
+  }
+}
+
+function showLogin(b) { document.body.classList.toggle('locked', b); }
+
+async function api(path, opts) {
+  const r = await fetch(path, Object.assign({credentials: 'same-origin'}, opts));
+  if (r.status === 401) { showLogin(true); throw new Error('login'); }
+  return r.json();
+}
+
+function draw(d) {
+  const s = d.state;
+  const online = !!s && s.age !== null && n(s.age) < 15;
+  $('conn').className = 'pill' + (online ? '' : ' off');
+  $('conn').innerHTML = '<i></i>' + (online ? 'Device online' : s ? 'Offline, last seen ' + esc(String(s.last_seen).slice(5)) : 'No data yet');
+  $('mode').textContent = s ? (MODES[s.mode] || '-') : '-';
+  $('app').classList.toggle('stale', !online);
+
+  if (s) {
+    const pct = s.supply_pct === null ? -1 : n(s.supply_pct);
+    $('pct').textContent = pct < 0 ? '-' : pct + '%';
+    $('fill').style.width = Math.max(0, Math.min(100, pct)) + '%';
+    $('wt').textContent = s.weight_g === null ? '-' : n(s.weight_g).toFixed(1) + ' g';
+    $('stag').innerHTML = pct < 0 ? '' : pct <= EMPTY_PCT ? tag('Empty', 'bad') : pct <= LOW_PCT ? tag('Low', 'warn') : tag('OK');
+    const last = d.events.find(e => e.name === 'DISPENSE');
+    $('hand').innerHTML = rows([
+      ['Hand detected', n(s.hand) ? tag('Yes') : 'No'],
+      ['Distance', n(s.distance_mm) < 0 ? '-' : n(s.distance_mm) + ' mm'],
+      ['Last dispense', last ? '<span class="mono">' + esc(String(last.created_at).slice(5)) + '</span>' : '-']
+    ]);
+    $('spill').innerHTML = rows([
+      ['Lower (maintenance)', n(s.spill_lower) ? tag('Wet', 'warn') : tag('Dry')],
+      ['Upper (critical)', n(s.spill_upper) ? tag('Wet', 'bad') : tag('Dry')]
+    ]);
+    $('outs').innerHTML = rows([
+      ['Pump', n(s.pump) ? tag('Running', 'warn') : 'Idle'],
+      ['Buzzer', n(s.buzzer) ? tag('On', 'warn') : 'Off']
+    ]);
+  }
+
+  const maint = !!s && s.mode === 'M';
+  document.querySelectorAll('[data-mode]').forEach(b => { b.classList.toggle('on', !!s && b.dataset.mode === s.mode); b.disabled = !online; });
+  document.querySelectorAll('.ctl').forEach(b => b.disabled = !online);
+  document.querySelectorAll('.maint').forEach(b => b.disabled = !(online && maint));
+  $('hint').textContent = !online ? 'Controls are disabled while the device is offline.' :
+    maint ? 'Maintenance tools are enabled. The pump stops by itself after 5 seconds.' :
+    'Switch to Maintenance to use the pump and buzzer buttons.';
+
+  $('events').innerHTML = '<tr><th>Time</th><th>Event</th></tr>' + d.events.map(e => {
+    const t = evText(e);
+    return '<tr><td class="mono">' + esc(String(e.created_at).slice(5)) + '</td><td>' + (t[1] ? tag(esc(t[0]), t[1]) : esc(t[0])) + '</td></tr>';
+  }).join('');
+
+  $('readings').innerHTML = '<tr><th>Time</th><th>Mode</th><th>Weight</th><th>Supply</th><th>Spill</th></tr>' + d.readings.map(r =>
+    '<tr><td class="mono">' + esc(String(r.created_at).slice(5)) + '</td><td>' + esc(MODES[r.mode] || r.mode) + '</td><td>' +
+    n(r.weight_g).toFixed(1) + ' g</td><td>' + n(r.supply_pct) + '%</td><td>' +
+    (n(r.spill_upper) ? 'Upper' : n(r.spill_lower) ? 'Lower' : 'Dry') + '</td></tr>').join('');
+}
+
+async function refresh() {
+  try {
+    const d = await api('state.php');
+    showLogin(false);
+    draw(d);
+  } catch (e) {
+    if (e.message !== 'login') { $('conn').className = 'pill off'; $('conn').innerHTML = '<i></i>Server unreachable'; }
+  }
+}
+
+let msgTimer;
+function say(t) { $('msg').textContent = t; clearTimeout(msgTimer); if (t) msgTimer = setTimeout(() => $('msg').textContent = '', 9000); }
+
+async function cmd(c, label) {
+  say('Sending: ' + label + '...');
+  try {
+    const r = await api('command.php', {method: 'POST', headers: {'X-Requested-With': 'fetch'}, body: new URLSearchParams({cmd: c})});
+    say(r.ok ? label + ' queued. The device picks it up within about 5 seconds.' : 'Command rejected.');
+  } catch (e) { say('Could not send the command.'); }
+}
+
+async function login() {
+  const r = await fetch('login.php', {method: 'POST', credentials: 'same-origin', body: new URLSearchParams({password: $('pw').value})});
+  $('lmsg').textContent = r.ok ? '' : 'Wrong password';
+  if (r.ok) { $('pw').value = ''; refresh(); }
+}
+
+async function logout() {
+  await fetch('logout.php', {method: 'POST', credentials: 'same-origin'});
+  location.reload();
+}
+
+$('pw').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+refresh();
+setInterval(refresh, 2000);
+</script>
+</body>
+</html>
